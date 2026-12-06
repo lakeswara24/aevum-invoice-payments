@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {Script, console} from "forge-std/Script.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {Checkout} from "../src/Checkout.sol";
+import {InvoiceRegistry} from "../src/InvoiceRegistry.sol";
 import {MockUSD8} from "../src/mocks/MockUSD8.sol";
 
 /// @notice Deploys Checkout.
@@ -22,7 +23,7 @@ contract Deploy is Script {
     /// anvil's default accounts come from this public mnemonic.
     string constant ANVIL_MNEMONIC = "test test test test test test test test test test test junk";
 
-    function run() external returns (Checkout checkout, address token) {
+    function run() external returns (Checkout checkout, address token, InvoiceRegistry registry) {
         vm.startBroadcast();
         (, address deployer,) = vm.readCallers();
         address merchant = vm.envOr("MERCHANT", deployer);
@@ -38,12 +39,14 @@ contract Deploy is Script {
             token = address(mock);
         }
         checkout = new Checkout(IERC20(token), merchant);
+        registry = new InvoiceRegistry(checkout);
         vm.stopBroadcast();
 
         console.log("chainId  ", block.chainid);
         console.log("token    ", token);
         console.log("merchant ", merchant);
         console.log("Checkout ", address(checkout));
+        console.log("Registry ", address(registry));
     }
 
     function isAnvilAccount(address a) internal pure returns (bool) {

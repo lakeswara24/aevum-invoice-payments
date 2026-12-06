@@ -40,3 +40,18 @@ export const checkoutAbi = parseAbi([
   "error ZeroAmount()",
   "error ZeroAddress()",
 ]);
+
+/** ABI of contracts/src/InvoiceRegistry.sol. */
+export const invoiceRegistryAbi = parseAbi([
+  "function checkout() view returns (address)",
+  "function createInvoice(bytes32 invoiceId, address payee, uint256 amount, string description, uint64 dueDate)",
+  "function invoiceOf(bytes32 invoiceId) view returns ((address payee, uint256 amount, string description, uint64 dueDate, address creator, uint64 createdAt))",
+  "function exists(bytes32 invoiceId) view returns (bool)",
+  "function settlementOf(bytes32 invoiceId) view returns (uint8)",
+  "event InvoiceCreated(bytes32 indexed invoiceId, address indexed payee, address indexed creator, uint256 amount, uint64 dueDate)",
+  "error ZeroAmount()",
+  "error ZeroAddress()",
+  "error PayeeNotMerchant(address payee, address merchant)",
+  "error AlreadyExists(bytes32 invoiceId)",
+  "error DescriptionTooLong(uint256 length)",
+]);

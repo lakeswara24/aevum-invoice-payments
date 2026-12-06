@@ -9,9 +9,10 @@ import {
   parseSignature,
   parseUnits,
   type Hex,
+  type PublicClient,
 } from "viem";
 import { nonceManager, privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
-import { aevumFork, checkoutAbi, isAnvilAccount, localAnvil, TUSD8_DECIMALS } from "@aevum-kit/aevum";
+import { aevumFork, checkoutAbi, invoiceRegistryAbi, isAnvilAccount, localAnvil, TUSD8_DECIMALS } from "@aevum-kit/aevum";
 import { defaultNetwork, networkByChainId, type Network } from "@/lib/env";
 import { explain } from "@/lib/errors";
 import { priceOf } from "@/lib/order";
@@ -115,6 +116,30 @@ function networkFor(chainId: unknown): Network | undefined {
   return networkByChainId(Number(chainId));
 }
 
+/**
+ * What this order costs. An id that is a registered invoice costs the invoice amount;
+ * anything else costs the demo price. The relayer only submits payments for exactly
+ * this amount, so nobody can make it pay gas for dust payments — or for an invoice
+ * at the wrong price.
+ */
+async function expectedAmount(client: PublicClient, net: Network, orderId: Hex): Promise<bigint> {
+  if (net.invoiceRegistry) {
+    try {
+      const inv = await client.readContract({
+        address: net.invoiceRegistry,
+        abi: invoiceRegistryAbi,
+        functionName: "invoiceOf",
+        args: [orderId],
+      });
+      if (inv.payee !== "0x0000000000000000000000000000000000000000") return inv.amount;
+    } catch {
+      // The registry read failed: fall through to the demo price, which only matches
+      // the demo order, so an invoice payment is refused rather than mispriced.
+    }
+  }
+  return parseUnits(priceOf(orderId), TUSD8_DECIMALS);
+}
+
 /** GET /api/relay?chainId=… tells the app whether gasless mode is available on that network. */
 export async function GET(req: Request) {
   const net = networkFor(new URL(req.url).searchParams.get("chainId"));
@@ -156,7 +181,11 @@ export async function POST(req: Request) {
   ) {
     return fail("Malformed payment request.");
   }
-  if (BigInt(amount) !== parseUnits(priceOf(orderId), TUSD8_DECIMALS)) return fail("The amount doesn't match this order's price.");
+  const transport = http();
+  const client = createPublicClient({ chain: net.chain, transport });
+  if (BigInt(amount) !== (await expectedAmount(client, net, orderId))) {
+    return fail("The amount doesn't match this order's price.");
+  }
   const now = BigInt(Math.floor(Date.now() / 1000));
   if (BigInt(validBefore) > now + MAX_WINDOW_SECONDS) return fail("Signature window is too long (max 1 hour).");
   if (limited(`payer:${from.toLowerCase()}`, PER_PAYER_PER_MINUTE)) return fail("Too many payments from this address. Wait a minute.", 429);
@@ -169,8 +198,6 @@ export async function POST(req: Request) {
   }
   const vNum = v !== undefined ? Number(v) : 27 + (yParity ?? 0);
 
-  const transport = http();
-  const client = createPublicClient({ chain: net.chain, transport });
   const wallet = createWalletClient({ account, chain: net.chain, transport });
 
   const flightKey = `${net.chain.id}:${orderId.toLowerCase()}`;

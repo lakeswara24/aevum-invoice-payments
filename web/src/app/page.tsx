@@ -27,6 +27,7 @@ export default function SetupPage() {
   const appChain = net.chain;
   const chainMode = net.key;
   const checkoutAddress = net.checkout;
+  const registryAddress = net.invoiceRegistry;
   const { address, isConnected, chainId, connector } = useAccount();
   const onChain = isConnected && chainId === appChain.id;
   const token = useToken();
@@ -41,6 +42,7 @@ export default function SetupPage() {
     query: { enabled: onChain && Boolean(token.address) },
   });
   const code = useBytecode({ address: checkoutAddress, chainId: appChain.id, query: { enabled: Boolean(checkoutAddress) } });
+  const regCode = useBytecode({ address: registryAddress, chainId: appChain.id, query: { enabled: Boolean(registryAddress) } });
 
   // Wallets don't list tokens on custom networks by themselves. This asks the wallet to show it
   // on the network it is on now (the app's network, since the button only shows when onChain).
@@ -93,6 +95,13 @@ export default function SetupPage() {
         : code.data && code.data !== "0x"
           ? { title: "Checkout contract", status: "ok", value: short(checkoutAddress), detail: "Deployed and reachable." }
           : { title: "Checkout contract", status: "bad", value: short(checkoutAddress), detail: `No contract at this address on ${appChain.name}. Check the address in web/.env.local.` },
+    !registryAddress
+      ? { title: "Invoice registry", status: "warn", value: "not set", detail: chainMode === "aevum" ? "Deploy it with `make deploy-aevum`, then set NEXT_PUBLIC_INVOICE_REGISTRY_AEVUM in web/.env.local." : chainMode === "fork" ? "Deploy it with `make deploy-fork`, then set NEXT_PUBLIC_INVOICE_REGISTRY_FORK in web/.env.local." : "Deploy it with `make deploy-local`, then set NEXT_PUBLIC_INVOICE_REGISTRY_LOCAL in web/.env.local." }
+      : regCode.isLoading
+        ? { title: "Invoice registry", status: "idle", value: short(registryAddress), detail: "Looking it up…" }
+        : regCode.data && regCode.data !== "0x"
+          ? { title: "Invoice registry", status: "ok", value: short(registryAddress), detail: "Deployed and reachable." }
+          : { title: "Invoice registry", status: "bad", value: short(registryAddress), detail: `No contract at this address on ${appChain.name}. Check the address in web/.env.local.` },
   ];
 
   const passed = checks.filter((c) => c.status === "ok").length;

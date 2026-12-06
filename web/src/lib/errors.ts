@@ -12,6 +12,9 @@ export function explain(error: unknown): string {
     if (revert instanceof ContractFunctionRevertedError) {
       const name = revert.data?.errorName;
       if (name === "AlreadyPaid") return "This order is already paid. Start a new order.";
+      if (name === "AlreadyExists") return "An invoice with this id already exists. Start a new one.";
+      if (name === "PayeeNotMerchant") return "The invoice payee must be the Checkout merchant.";
+      if (name === "DescriptionTooLong") return "The description is too long (max 280 bytes on chain).";
       if (name === "ZeroAmount") return "The amount must be more than zero.";
       const reason = revert.reason ?? "";
       if (/invalid signature/i.test(reason)) return "The signature doesn't match this order or amount. Sign again.";

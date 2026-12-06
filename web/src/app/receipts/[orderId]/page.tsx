@@ -1,12 +1,13 @@
 "use client";
 
-import { addressUrl, checkoutAbi, txUrl } from "@aevum-kit/aevum";
+import { addressUrl, checkoutAbi, invoiceRegistryAbi, txUrl } from "@aevum-kit/aevum";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { formatUnits, isHash, isHex, parseEventLogs, parseUnits, type Hex } from "viem";
 import { useReadContract, useTransactionReceipt } from "wagmi";
 import { useToken } from "@/components/useToken";
 import { networkByChainId } from "@/lib/env";
+import { formatDueDate } from "@/lib/invoices";
 import { useNetwork } from "@/lib/network";
 import { orderLabel, priceOf } from "@/lib/order";
 
@@ -36,6 +37,15 @@ export default function ReceiptPage() {
     chainId: appChain.id,
     query: { enabled: validOrder && Boolean(checkoutAddress) },
   });
+  // An invoice's price is its on-chain amount; anything else costs the demo total.
+  const invoice = useReadContract({
+    address: net.invoiceRegistry,
+    abi: invoiceRegistryAbi,
+    functionName: "invoiceOf",
+    args: validOrder ? [orderId as Hex] : undefined,
+    chainId: appChain.id,
+    query: { enabled: validOrder && Boolean(net.invoiceRegistry) },
+  });
   const receipt = useTransactionReceipt({ hash: tx, chainId: appChain.id, query: { enabled: Boolean(tx) } });
 
   if (!validOrder) {
@@ -51,7 +61,9 @@ export default function ReceiptPage() {
   const paid = Boolean(p && p.payer !== ZERO);
   // Anyone can call pay(orderId, amount) with any amount, so "paid" alone proves nothing.
   // Check the amount against what the order costs before you treat it as settled.
-  const expected = parseUnits(priceOf(orderId as Hex), token.decimals);
+  const inv = invoice.data;
+  const isInvoice = Boolean(inv && inv.payee !== ZERO);
+  const expected = isInvoice ? inv!.amount : parseUnits(priceOf(orderId as Hex), token.decimals);
   const fullyPaid = paid && p!.amount === expected;
   // Only show transaction details if that transaction really emitted Paid for this order.
   const paidLog =
@@ -112,6 +124,16 @@ export default function ReceiptPage() {
             <dl className="kv">
               <dt>Order id</dt>
               <dd>{orderId}</dd>
+              {isInvoice && inv && (
+                <>
+                  <dt>Description</dt>
+                  <dd>{inv.description || "—"}</dd>
+                  <dt>Payee</dt>
+                  <dd>{hasExplorer ? <a href={addressUrl(inv.payee)} target="_blank" rel="noreferrer">{inv.payee}</a> : inv.payee}</dd>
+                  <dt>Due</dt>
+                  <dd>{formatDueDate(inv.dueDate)}</dd>
+                </>
+              )}
               <dt>Payer</dt>
               <dd>{hasExplorer ? <a href={addressUrl(p!.payer)} target="_blank" rel="noreferrer">{p!.payer}</a> : p!.payer}</dd>
               <dt>Checkout</dt>
