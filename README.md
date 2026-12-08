@@ -141,18 +141,21 @@ Not verified from this environment: the browser click-through (no browser here �
 
 ## Testnet deployment
 
-> **Status: not deployed yet.** The deploy itself is one command (`make deploy-aevum`) once the faucet step below is done.
+> **Status: deployed 8 Dec 2026.** Faucet claimed via Discord (`/faucet 0xE0a779D6c764db468A405fC93f10CBE2914242b7` — 1 tQDAY + 5 tUSD8), then `make deploy-aevum ACCOUNT=aevum-deployer`. Both contracts verified on-chain (bytecode present at both addresses).
 
-- **Contract addresses (Aevum testnet 44005):** _TBD — fill in after `make deploy-aevum`._
-- **Commit deployed:** _TBD — the exact commit hash goes here._
+- **Checkout:** `0x790500904239d15dbaFfF7f68A6D9Dbb09B23D44` — tx `0xb96db79d2a68dd74c12e06980240401cd5838447334f8282c09148181ac50abc`
+- **InvoiceRegistry:** `0x0C28e555F5e89A991C3F59B8D93FB1e4081F0D22` — tx `0xd95628babec925c30f26c5b5b1f74e1cf2b5b11a0bc065fde439508b7e7c5517`
+- **tUSD8:** `0x456569838f1d43009A91ebA4263147Afd7233483` (6 decimals)
+- **Deployer / merchant:** `0xE0a779D6c764db468A405fC93f10CBE2914242b7` (test-only keystore `aevum-deployer`)
+- **Chain:** Aevum testnet `44005`, RPC `https://rpc-test.qday.info`. Deploy cost 0.001492038 tQDAY at 1 gwei.
+- **Commit deployed:** `10b5b8f01516ed36b3167749f76f687f3b41c317`
 - **Explorer verification:** contract verification on the Aevum explorer is currently broken, so the address + exact commit in this README is the workaround (same as the starter kit's guidance).
 
-### Still needed before testnet deploy + DoraHacks submit
+### Still needed before DoraHacks submit
 
-1. **Test tokens (by hand):** join the QDay Discord, react ✅ in #verify, then run `/faucet <your address>` — 1 tQDAY + 5 tUSD8, once per account. The web faucet (faucet.qday.info) may work instead, but official sources conflict on whether it needs a mainnet holding, so Discord is the reliable route.
-2. `make deploy-aevum` with a test-only keystore (`cast wallet import`), then record the Checkout + InvoiceRegistry addresses and the exact commit above.
-3. `make deal` on a fork is the local alternative for testing with real tUSD8 — needs the Aevum RPC, which this machine can't reach.
-4. Push this repo to GitHub (public), deploy the web app (Vercel or similar), and submit the repo + live demo links on DoraHacks before **Fri 11 Dec 2026 15:00 WIB**.
+1. Push this repo to GitHub (public) — from Riki's PC, this VM cannot push to GitHub.
+2. Deploy the web app (Vercel or similar) with `NEXT_PUBLIC_CHECKOUT_AEVUM=0x790500904239d15dbaFfF7f68A6D9Dbb09B23D44` and `NEXT_PUBLIC_INVOICE_REGISTRY_AEVUM=0x0C28e555F5e89A991C3F59B8D93FB1e4081F0D22`.
+3. Submit the repo + live demo links on DoraHacks before **Fri 11 Dec 2026 15:00 WIB**.
 
 ## Findings
 
