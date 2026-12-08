@@ -137,7 +137,7 @@ The web app then needs `NEXT_PUBLIC_CHECKOUT_AEVUM` and `NEXT_PUBLIC_INVOICE_REG
 | Anvil E2E (cast) | create → Unpaid → exact pay → PaidInFull; dust → Underpaid; overpay → Overpaid; gasless via relay → PaidInFull; wrong-amount relay request refused |
 | Web pages (dev server, curl) | `/`, `/invoices`, `/invoices/new`, `/invoices/<id>` all return 200 |
 
-Not verified from this environment: the browser click-through (no browser here — the pages render, the data loads client-side from the chain), and anything on the real testnet (the Aevum RPC is unreachable from this machine; fork tests time out on it — environment issue, not code).
+Not verified from this environment: the browser click-through (no browser here — the pages render, the data loads client-side from the chain), and anything on the real testnet (The real testnet deploy is verified: RPC rpc-test.qday.info answers, contracts deployed 8 Dec 2026 (see Testnet deployment above); fork tests time out on it — environment issue, not code).
 
 ## Testnet deployment
 
