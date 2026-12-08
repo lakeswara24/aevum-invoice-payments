@@ -151,12 +151,11 @@ Not verified from this environment: the browser click-through (no browser here â
 - **Commit deployed:** `10b5b8f01516ed36b3167749f76f687f3b41c317`
 - **Explorer verification:** contract verification on the Aevum explorer is currently broken, so the address + exact commit in this README is the workaround (same as the starter kit's guidance).
 
-### Still needed before DoraHacks submit
+### DoraHacks submit
 
-1. Push this repo to GitHub (public) â€” from Riki's PC, this VM cannot push to GitHub.
-2. Deploy the web app (Vercel or similar) with `NEXT_PUBLIC_CHECKOUT_AEVUM=0x790500904239d15dbaFfF7f68A6D9Dbb09B23D44` and `NEXT_PUBLIC_INVOICE_REGISTRY_AEVUM=0x0C28e555F5e89A991C3F59B8D93FB1e4081F0D22`.
-3. Submit the repo + live demo links on DoraHacks before **Fri 11 Dec 2026 15:00 WIB**.
-
+- Repo: https://github.com/lakeswara24/aevum-invoice-payments (public)
+- Live demo: https://aevum-invoice-payments-weld.vercel.app
+- Submit on DoraHacks before Fri 11 Dec 2026 15:00 WIB.
 ## Findings
 
 - **The `isPaid` trap is the whole design.** A one-line "is it paid" check is wrong by 0.000001 tUSD8. Every settlement decision in this app is an amount comparison, and the UI explains the underpaid case instead of hiding it.
